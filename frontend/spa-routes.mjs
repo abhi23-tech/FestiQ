@@ -13,6 +13,9 @@ const routes = [
   "stall/pizza",
   "stall/cocoa",
   "stall/photo",
+  "stall/waffles",
+  "stall/bonfire",
+  "stall/crafts",
 ];
 
 for (const route of routes) {

@@ -481,6 +481,15 @@ article.mine {
 .photo {
   background-position: 92.1% 69.4%;
 }
+.art.waffles {
+  background: url(/waffles.jpg) center / cover no-repeat;
+}
+.art.bonfire {
+  background: url(/bonfire.jpg) center / cover no-repeat;
+}
+.art.crafts {
+  background: url(/crafts.jpg) center / cover no-repeat;
+}
 .status,
 .save {
   background: #061227db;

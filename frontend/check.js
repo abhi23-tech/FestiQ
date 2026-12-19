@@ -67,7 +67,7 @@ try {
   assert.equal(await p.locator("article").count(), 1);
   await click(p, "All");
   await p.fill("input", "    ");
-  assert.equal(await p.locator("article").count(), 3);
+  assert.equal(await p.locator("article").count(), 6);
   await p.fill("input", "none");
   await click(p, "Clear filters");
 

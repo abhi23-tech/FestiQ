@@ -74,6 +74,8 @@ const tabs = [
 const activityLabels = {
   cocoa: "Collect cocoa",
   photo: "Take photo",
+  bonfire: "Warm up indoors",
+  crafts: "Make a craft",
 };
 const time = (t) => new Date(t * 1000).toLocaleTimeString();
 
@@ -1193,10 +1195,6 @@ function Vendor({ data: s, act }) {
             >
               <Download /> Download QR
             </button>
-            <p>
-              Localhost and 127.0.0.1 links only work on this computer. Phones
-              need a public HTTPS origin.
-            </p>
           </section>
         </div>
       </main>

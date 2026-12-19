@@ -41,20 +41,86 @@
       "counters": 1,
       "maxCounters": 2,
       "seedWaiting": 4
+    },
+    {
+      "id": "waffles",
+      "name": "Waffle House",
+      "category": "Food and Drinks",
+      "prefix": "W",
+      "indoor": false,
+      "activityDuration": 0,
+      "initialServiceMean": 2.2,
+      "counters": 1,
+      "maxCounters": 2,
+      "seedWaiting": 3
+    },
+    {
+      "id": "bonfire",
+      "name": "Bonfire Lounge",
+      "category": "Warm Zone",
+      "prefix": "F",
+      "indoor": true,
+      "activityDuration": 2,
+      "initialServiceMean": 3.0,
+      "counters": 1,
+      "maxCounters": 2,
+      "seedWaiting": 3
+    },
+    {
+      "id": "crafts",
+      "name": "Craft Corner",
+      "category": "Experiences",
+      "prefix": "C",
+      "indoor": true,
+      "activityDuration": 2,
+      "initialServiceMean": 2.5,
+      "counters": 1,
+      "maxCounters": 2,
+      "seedWaiting": 4
     }
   ],
   "walkingMinutes": {
     "pizza": {
       "cocoa": 2,
-      "photo": 1
+      "photo": 1,
+      "waffles": 2,
+      "bonfire": 2,
+      "crafts": 3
     },
     "cocoa": {
       "pizza": 2,
-      "photo": 1
+      "photo": 1,
+      "waffles": 1,
+      "bonfire": 1,
+      "crafts": 2
     },
     "photo": {
       "pizza": 1,
-      "cocoa": 1
+      "cocoa": 1,
+      "waffles": 2,
+      "bonfire": 2,
+      "crafts": 2
+    },
+    "waffles": {
+      "pizza": 2,
+      "cocoa": 1,
+      "photo": 2,
+      "bonfire": 1,
+      "crafts": 2
+    },
+    "bonfire": {
+      "pizza": 2,
+      "cocoa": 1,
+      "photo": 2,
+      "waffles": 1,
+      "crafts": 1
+    },
+    "crafts": {
+      "pizza": 3,
+      "cocoa": 2,
+      "photo": 2,
+      "waffles": 2,
+      "bonfire": 1
     }
   }
 }

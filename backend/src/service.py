@@ -50,40 +50,43 @@ def issue(s, owner, now):
     return t
 
 
+def make_stall(cfg, now, fixtures=False):
+    key = cfg['id']
+    s = dict(
+        id=key,
+        name=cfg['name'],
+        category=cfg['category'],
+        prefix=cfg['prefix'],
+        indoor=bool(cfg['indoor']),
+        activityDuration=int(cfg['activityDuration']),
+        next=21,
+        line=[],
+        paused=False,
+        counters=int(cfg['counters']),
+        maxCounters=int(cfg.get('maxCounters', 2)),
+        observedHistory=[],
+        simulatedHistory=[],
+        history=[],
+        mean=float(cfg['initialServiceMean']),
+        walk=walk_time('pizza', key),
+        served=0,
+        simulatedServed=0,
+        observedServed=0,
+        cancelled=0,
+        skipped=0,
+        abandoned=0,
+        waitSum=0,
+        samples=0,
+        lastEvent=None,
+    )
+    if fixtures:
+        for i in range(int(cfg['seedWaiting'])):
+            issue(s, f'sample-{key}-{i}', now)
+    return s
+
+
 def seed(now, fixtures=True):
-    stalls = {}
-    for cfg in CONFIG['defaultStalls']:
-        key = cfg['id']
-        s = stalls[key] = dict(
-            id=key,
-            name=cfg['name'],
-            category=cfg['category'],
-            prefix=cfg['prefix'],
-            indoor=bool(cfg['indoor']),
-            activityDuration=int(cfg['activityDuration']),
-            next=21,
-            line=[],
-            paused=False,
-            counters=int(cfg['counters']),
-            maxCounters=int(cfg.get('maxCounters', 2)),
-            observedHistory=[],
-            simulatedHistory=[],
-            history=[],
-            mean=float(cfg['initialServiceMean']),
-            walk=walk_time('pizza', key),
-            served=0,
-            simulatedServed=0,
-            observedServed=0,
-            cancelled=0,
-            skipped=0,
-            abandoned=0,
-            waitSum=0,
-            samples=0,
-            lastEvent=None,
-        )
-        if fixtures:
-            for i in range(int(cfg['seedWaiting'])):
-                issue(s, f'sample-{key}-{i}', now)
+    stalls = {cfg['id']: make_stall(cfg, now, fixtures=fixtures) for cfg in CONFIG['defaultStalls']}
     return dict(stalls=stalls, sessions={}, retries={}, last={}, events=[])
 
 
@@ -111,6 +114,9 @@ def ensure_stall_defaults(s):
 
 def ensure_db_defaults(db):
     db.setdefault('events', [])
+    for cfg in CONFIG['defaultStalls']:
+        if cfg['id'] not in db['stalls']:
+            db['stalls'][cfg['id']] = make_stall(cfg, 0, fixtures=False)
     for s in db['stalls'].values():
         ensure_stall_defaults(s)
     return db

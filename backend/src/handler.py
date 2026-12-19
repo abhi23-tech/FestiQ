@@ -5,7 +5,9 @@ import re
 import secrets
 from functools import lru_cache
 from repository import transaction, Dynamo
-from service import operate, expire, require, Error
+from service import CONFIG, operate, expire, require, Error
+
+VALID_ROLES = {c['id'] for c in CONFIG['defaultStalls']} | {'admin'}
 
 MODE = os.getenv('MODE', 'aws')
 DEMO = MODE in ('demo', 'sam')
@@ -47,7 +49,7 @@ def staff(token):
         401,
     )
     role = json.loads(os.environ['ASSIGNMENTS']).get(claims['sub'])
-    require(role in ('pizza', 'photo', 'cocoa', 'admin'), 'No staff assignment', 403)
+    require(role in VALID_ROLES, 'No staff assignment', 403)
     return claims['sub'], role
 
 
@@ -92,7 +94,7 @@ def request(repo, method, path, headers, raw):
                 accounts = json.loads(os.getenv('DEMO_USERS', '{}'))
                 role = accounts.get(body.get('name')) if isinstance(body.get('name'), str) else None
                 require(
-                    role in ('pizza', 'cocoa', 'photo', 'admin')
+                    role in VALID_ROLES
                     and isinstance(password, str)
                     and secrets.compare_digest(password.encode(), os.getenv('DEMO_PASSWORD', '').encode())
                     and password,
