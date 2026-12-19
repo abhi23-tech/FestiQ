@@ -7,55 +7,53 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import {
-  Snowflake,
-  Compass,
-  Users,
-  CalendarDays,
-  UserCircle,
-  MapPin,
-  ScanQrCode,
-  Clock,
-  Search,
-  Footprints,
-  Coffee,
-  ShieldCheck,
-  Download,
-  ArrowRight,
-  RefreshCw,
-  Ticket,
-  Camera,
-  Store,
-  ChevronDown,
-  ChevronRight,
-  LogIn,
-  LogOut,
-  ChartNoAxesCombined,
-  Heart,
-  House,
-  Trees,
-  ArrowUpRight,
-  BellRing,
-  BellOff,
-  CircleCheck,
-  Hourglass,
-  Timer,
-  Pause,
-  Play,
-  Plus,
-  Minus,
-  RotateCcw,
-  CircleX,
-  Radio,
-  BadgeCheck,
-  Info,
-  LockKeyhole,
-  LayoutGrid,
-  Volume2,
-  VolumeX,
-  AlertTriangle,
-  ThermometerSnowflake,
-} from "lucide-react";
+import Snowflake from "lucide-react/dist/esm/icons/snowflake.js";
+import Compass from "lucide-react/dist/esm/icons/compass.js";
+import Users from "lucide-react/dist/esm/icons/users.js";
+import CalendarDays from "lucide-react/dist/esm/icons/calendar-days.js";
+import UserCircle from "lucide-react/dist/esm/icons/circle-user.js";
+import MapPin from "lucide-react/dist/esm/icons/map-pin.js";
+import ScanQrCode from "lucide-react/dist/esm/icons/scan-qr-code.js";
+import Clock from "lucide-react/dist/esm/icons/clock.js";
+import Search from "lucide-react/dist/esm/icons/search.js";
+import Footprints from "lucide-react/dist/esm/icons/footprints.js";
+import Coffee from "lucide-react/dist/esm/icons/coffee.js";
+import ShieldCheck from "lucide-react/dist/esm/icons/shield-check.js";
+import Download from "lucide-react/dist/esm/icons/download.js";
+import ArrowRight from "lucide-react/dist/esm/icons/arrow-right.js";
+import RefreshCw from "lucide-react/dist/esm/icons/refresh-cw.js";
+import Ticket from "lucide-react/dist/esm/icons/ticket.js";
+import Camera from "lucide-react/dist/esm/icons/camera.js";
+import Store from "lucide-react/dist/esm/icons/store.js";
+import ChevronDown from "lucide-react/dist/esm/icons/chevron-down.js";
+import ChevronRight from "lucide-react/dist/esm/icons/chevron-right.js";
+import LogIn from "lucide-react/dist/esm/icons/log-in.js";
+import LogOut from "lucide-react/dist/esm/icons/log-out.js";
+import ChartNoAxesCombined from "lucide-react/dist/esm/icons/chart-no-axes-combined.js";
+import Heart from "lucide-react/dist/esm/icons/heart.js";
+import House from "lucide-react/dist/esm/icons/house.js";
+import Trees from "lucide-react/dist/esm/icons/trees.js";
+import ArrowUpRight from "lucide-react/dist/esm/icons/arrow-up-right.js";
+import BellRing from "lucide-react/dist/esm/icons/bell-ring.js";
+import BellOff from "lucide-react/dist/esm/icons/bell-off.js";
+import CircleCheck from "lucide-react/dist/esm/icons/circle-check.js";
+import Hourglass from "lucide-react/dist/esm/icons/hourglass.js";
+import Timer from "lucide-react/dist/esm/icons/timer.js";
+import Pause from "lucide-react/dist/esm/icons/pause.js";
+import Play from "lucide-react/dist/esm/icons/play.js";
+import Plus from "lucide-react/dist/esm/icons/plus.js";
+import Minus from "lucide-react/dist/esm/icons/minus.js";
+import RotateCcw from "lucide-react/dist/esm/icons/rotate-ccw.js";
+import CircleX from "lucide-react/dist/esm/icons/circle-x.js";
+import Radio from "lucide-react/dist/esm/icons/radio.js";
+import BadgeCheck from "lucide-react/dist/esm/icons/badge-check.js";
+import Info from "lucide-react/dist/esm/icons/info.js";
+import LockKeyhole from "lucide-react/dist/esm/icons/lock-keyhole.js";
+import LayoutGrid from "lucide-react/dist/esm/icons/layout-grid.js";
+import Volume2 from "lucide-react/dist/esm/icons/volume-2.js";
+import VolumeX from "lucide-react/dist/esm/icons/volume-x.js";
+import AlertTriangle from "lucide-react/dist/esm/icons/triangle-alert.js";
+import ThermometerSnowflake from "lucide-react/dist/esm/icons/thermometer-snowflake.js";
 import { QRCodeCanvas } from "qrcode.react";
 import { api, login, demo, origin } from "./api";
 import {
