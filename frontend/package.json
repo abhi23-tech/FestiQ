@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node spa-routes.mjs",
     "lint": "eslint .",
     "test": "node --test rules.test.js",
     "e2e": "node check.js"
