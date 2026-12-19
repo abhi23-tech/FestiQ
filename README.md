@@ -61,7 +61,10 @@ Get-Content .\backend\.demo-password
 ## AWS Local & Cloud
 
 - **Local AWS (SAM Local + DynamoDB Local):** **Verified (2026-12-19)** — `sam validate --lint`, `sam build --use-container`, `amazon/dynamodb-local`, persistence across restart, and full two-tab Chrome E2E (`AWS Local — SAM + DynamoDB Local`, `v: 31 → 64`). See [docs/AWS-LOCAL.md](docs/AWS-LOCAL.md) and `backend/start-aws-local.ps1` / `backend/stop-aws-local.ps1`.
-- **Optional Cloud Deployment:** See [docs/AWS-DEPLOY.md](docs/AWS-DEPLOY.md) (no live AWS Cloud resources deployed; target zero out-of-pocket cost).
+- **Live AWS Cloud (`ap-south-1`, deployed 2026-12-19):**
+  - **Hosted app:** [https://festiq-xaxc75.amplify.app](https://festiq-xaxc75.amplify.app) (AWS Amplify Gen 3, HTTPS)
+  - **Backend API:** `https://737lnua8zh.execute-api.ap-south-1.amazonaws.com` (API Gateway HTTP API + Python 3.12 Lambda + DynamoDB + Cognito)
+  - **Deployment guide & recorded commands:** [docs/AWS-DEPLOY.md](docs/AWS-DEPLOY.md)
 
 ## Architecture & Docs
 

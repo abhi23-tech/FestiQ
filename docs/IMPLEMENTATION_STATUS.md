@@ -28,8 +28,9 @@ No university or college branding exists in `README.md`, `docs/`, `frontend/`, o
 | Frontend ESLint (`eslint .`) | **Passed (0 errors)** | Clean |
 | Frontend unit tests (`rules.test.js`) | **Passed (3/3)** | QR validation, WarmWindow states, adaptive polling |
 | Frontend production build (`vite build`) | **Passed** | Clean bundle |
-| Live AWS Cloud backend (`festiq`, `ap-south-1`) | **Deployed & smoke-tested** | `ApiUrl`: `https://737lnua8zh.execute-api.ap-south-1.amazonaws.com`; DynamoDB `festiq-EventTable-SGO8P8UZ5ZK2` (`v = 1`); `/health` = `AWS Cloud`, `/stalls` = 200, `/sessions/demo` = 403, `/admin/analytics` unauth = 401 |
-| Amplify HTTPS frontend / Cognito staff users / phone QR scan | **Pending** | Next step: host `frontend/` on Amplify, update `Origin`, and create Cognito staff users + `Assignments` |
+| Live AWS Cloud backend (`festiq`, `ap-south-1`) | **Deployed & smoke-tested** | `ApiUrl`: `https://737lnua8zh.execute-api.ap-south-1.amazonaws.com`; DynamoDB `festiq-EventTable-SGO8P8UZ5ZK2`; `/health` = `AWS Cloud`, `/stalls` = 200, `/sessions/demo` = 403, `/admin/analytics` unauth = 401 |
+| Live Amplify Gen 3 HTTPS frontend | **Deployed & verified** | `https://festiq-xaxc75.amplify.app` — loaded in real browser with green `AWS Cloud` badge and all 3 stalls; fixed Rollup `EMFILE` via direct `lucide-react` icon imports (`1695 → 89` modules) |
+| Cognito staff accounts (`vendor`, `barista`, `camera`, `admin`) | **Configured** | Created in `ap-south-1_PKfVIPJhz` with password saved only in gitignored `backend/.cloud-staff-password`; `sub → role` `Assignments` applied to `festiq` stack |
 
 ## Real Issues Caught & Fixed During SAM Local Verification
 

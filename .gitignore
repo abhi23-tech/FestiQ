@@ -10,6 +10,8 @@ local.json
 .venv/
 *.log
 .demo-password
+.cloud-staff-password
+.assignments.json
 *.zip
 starter/
 docs/previews/

@@ -16,13 +16,12 @@ FestiQ pairs virtual FIFO queues with **WarmWindow**, an adaptive indoor break d
 **AWS integration status**  
 - `backend/template.yaml` defines HTTP API, Python 3.12 Lambda, DynamoDB (`PAY_PER_REQUEST`), Cognito User Pool/Client, and CloudWatch Logs (7-day retention).
 - **Verified locally (2026-12-19):** `sam validate --lint`, `sam build --use-container`, `amazon/dynamodb-local:3.3.2` with persistent volume `festiq-ddb-data`, `sam local start-api` (`public.ecr.aws/lambda/python:3.12-rapid-x86_64`), API integration suite (`v = 29` survived container restart), and full two-tab Chrome Playwright E2E (`AWS Local — SAM + DynamoDB Local` badge, `v: 31 → 64`, 0 console errors).
-- **Deployed backend in AWS Cloud (`ap-south-1`, 2026-12-19):** Stack `festiq` deployed with `ApiUrl` `https://737lnua8zh.execute-api.ap-south-1.amazonaws.com`, DynamoDB table `festiq-EventTable-SGO8P8UZ5ZK2` (`v = 1`), Cognito User Pool `ap-south-1_PKfVIPJhz`, and smoke-tested (`/health` → `AWS Cloud`, `/stalls` → 200, `/sessions/demo` → 403, `/admin/analytics` → 401).
-- **Pending:** Amplify HTTPS frontend hosting (for public phone QR scanning) and Cognito staff account setup (`Assignments`).
+- **Deployed in AWS Cloud (`ap-south-1`, 2026-12-19):** Backend stack `festiq` (`ApiUrl` `https://737lnua8zh.execute-api.ap-south-1.amazonaws.com`, DynamoDB `festiq-EventTable-SGO8P8UZ5ZK2`, Cognito `ap-south-1_PKfVIPJhz`) + Amplify Gen 3 HTTPS frontend (`https://festiq-xaxc75.amplify.app`). Verified live in browser with green `AWS Cloud` badge and all 3 stalls.
 
 **Demo script (< 3 min):** See [DEMO-SCRIPT.md](DEMO-SCRIPT.md).  
 **Technical explanation & AI disclosure:** See [TECHNICAL-EXPLANATION.md](TECHNICAL-EXPLANATION.md) and [AI-DISCLOSURE.md](AI-DISCLOSURE.md).  
 **Limitations:** See [LIMITATIONS.md](LIMITATIONS.md).
 
-Repository — [unpublished]  
+Repository — https://github.com/abhi23-tech/FestiQ  
 Demo video — [unpublished]  
-Hosted app — [unpublished]
+Hosted app — https://festiq-xaxc75.amplify.app
