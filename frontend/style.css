@@ -277,17 +277,7 @@ p {
   background:
     linear-gradient(0deg, var(--navy) 0%, transparent 23%),
     linear-gradient(90deg, #06122ddd 0%, #061639b5 25%, transparent 63%),
-    url(/fair.jpg) center 62% / cover;
-}
-@media (min-width: 1450px) {
-  .hero,
-  .banner {
-    background:
-      linear-gradient(0deg, var(--navy) 0%, transparent 24%),
-      linear-gradient(90deg, var(--navy) 0%, #06122ddd 14%, transparent 38%, transparent 86%, var(--navy) 100%),
-      url(/fair.jpg) center 62% / 1440px auto no-repeat,
-      var(--navy);
-  }
+    url(/fair.jpg) center 49% / cover;
 }
 .hero .wrap {
   padding: clamp(30px, 3vw, 53px) 0 53px;
@@ -574,7 +564,7 @@ article.mine {
   height: 47px;
 }
 .banner {
-  background-position: center 65%;
+  background-position: center 57%;
 }
 .banner .wrap {
   min-height: 205px;
