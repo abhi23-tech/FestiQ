@@ -37,7 +37,7 @@ async function shot(page, name) {
     await page.evaluate(() =>
       performance
         .getEntriesByType("resource")
-        .filter((r) => r.name.endsWith(".png"))
+        .filter((r) => /\.(png|jpg)$/.test(r.name))
         .every((r) => r.responseStatus === 200 || r.responseStatus === 304),
     ),
     `Broken PNG detected on ${name}`,

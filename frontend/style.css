@@ -277,7 +277,7 @@ p {
   background:
     linear-gradient(0deg, var(--navy) 0%, transparent 23%),
     linear-gradient(90deg, #06122ddd 0%, #061639b5 25%, transparent 63%),
-    url(/fair.png) center 49% / cover;
+    url(/fair.jpg) center 49% / cover;
 }
 .hero .wrap {
   padding: clamp(30px, 3vw, 53px) 0 53px;
@@ -473,13 +473,13 @@ article.mine {
 .art {
   position: relative;
   aspect-ratio: 450/168;
-  background: url(/art.png) 7.9% 69.4%/357% auto;
+  background: url(/pizza.jpg) center / cover no-repeat;
 }
-.cocoa {
-  background-position: 50% 69.4%;
+.art.cocoa {
+  background: url(/cocoa.jpg) center / cover no-repeat;
 }
-.photo {
-  background-position: 92.1% 69.4%;
+.art.photo {
+  background: url(/photo.jpg) center / cover no-repeat;
 }
 .art.waffles {
   background: url(/waffles.jpg) center / cover no-repeat;
@@ -1019,7 +1019,7 @@ progress::-webkit-progress-value {
     background-position: 61% center;
     background-image:
       linear-gradient(0deg, var(--navy), transparent 33%),
-      linear-gradient(90deg, #06122dd9, transparent 90%), url(/fair.png);
+      linear-gradient(90deg, #06122dd9, transparent 90%), url(/fair.jpg);
   }
   .hero .wrap {
     padding: 28px 0 29px;
