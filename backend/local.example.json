@@ -1,0 +1,1 @@
+{"QueueFunction":{"MODE":"sam","TABLE":"FestiQLocal","DYNAMODB_ENDPOINT":"http://festiq-ddb:8000","ORIGIN":"http://127.0.0.1:5173","DEMO_USERS":"{\"vendor\":\"pizza\",\"barista\":\"cocoa\",\"camera\":\"photo\",\"admin\":\"admin\"}","DEMO_PASSWORD":""}}

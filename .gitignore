@@ -1,0 +1,15 @@
+*.db*
+.env*
+!.env.example
+node_modules/
+dist/
+__pycache__/
+.aws-sam/
+samconfig.toml
+local.json
+.venv/
+*.log
+.demo-password
+*.zip
+starter/
+docs/previews/

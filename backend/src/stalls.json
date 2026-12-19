@@ -1,0 +1,60 @@
+{
+  "callWindowSeconds": 90,
+  "graceWindowSeconds": 120,
+  "minServiceDurationSeconds": 10,
+  "maxServiceDurationSeconds": 3600,
+  "safetyBufferMinMinutes": 3,
+  "safetyBufferRatio": 0.2,
+  "defaultStalls": [
+    {
+      "id": "pizza",
+      "name": "Pizza Palace",
+      "category": "Food and Drinks",
+      "prefix": "P",
+      "indoor": false,
+      "activityDuration": 0,
+      "initialServiceMean": 2.4,
+      "counters": 1,
+      "maxCounters": 2,
+      "seedWaiting": 6
+    },
+    {
+      "id": "cocoa",
+      "name": "Hot Chocolate",
+      "category": "Food and Drinks",
+      "prefix": "H",
+      "indoor": true,
+      "activityDuration": 1,
+      "initialServiceMean": 2.5,
+      "counters": 1,
+      "maxCounters": 2,
+      "seedWaiting": 2
+    },
+    {
+      "id": "photo",
+      "name": "Photo Booth",
+      "category": "Experiences",
+      "prefix": "B",
+      "indoor": true,
+      "activityDuration": 1,
+      "initialServiceMean": 2.0,
+      "counters": 1,
+      "maxCounters": 2,
+      "seedWaiting": 4
+    }
+  ],
+  "walkingMinutes": {
+    "pizza": {
+      "cocoa": 2,
+      "photo": 1
+    },
+    "cocoa": {
+      "pizza": 2,
+      "photo": 1
+    },
+    "photo": {
+      "pizza": 1,
+      "cocoa": 1
+    }
+  }
+}
