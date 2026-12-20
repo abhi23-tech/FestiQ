@@ -1,39 +1,60 @@
-// Interactive Winter Carnival CRS.Simple map graph + Dijkstra shortest-path routing
+// Calibrated CRS.Simple pathway graph for frontend/public/festival-map.jpg (1344 x 756)
+// Every node sits on an illustrated cobblestone walkway or stall doorway so routes never cross buildings.
 
-export const MAP_WIDTH = 1200;
-export const MAP_HEIGHT = 700;
+export const MAP_WIDTH = 1344;
+export const MAP_HEIGHT = 756;
 
-export const MAP_NODES = {
-  gate: { id: "gate", label: "Main Gate", pos: [615, 600], stall: false },
-  plaza: { id: "plaza", label: "Ferris Plaza", pos: [390, 560], stall: false },
-  west: { id: "west", label: "West Walk", pos: [365, 340], stall: false },
-  east: { id: "east", label: "East Walk", pos: [365, 815], stall: false },
-  pizza: { id: "pizza", label: "Pizza Palace", pos: [470, 250], stall: true },
-  waffles: { id: "waffles", label: "Waffle House", pos: [260, 270], stall: true },
-  cocoa: { id: "cocoa", label: "Hot Chocolate", pos: [255, 560], stall: true },
-  photo: { id: "photo", label: "Photo Booth", pos: [505, 590], stall: true },
-  bonfire: { id: "bonfire", label: "Bonfire Lounge", pos: [240, 895], stall: true },
-  crafts: { id: "crafts", label: "Craft Corner", pos: [490, 910], stall: true },
+// Floating label anchor positions (centered cleanly over/above each distinct illustrated building)
+export const MAP_STALL_PINS = {
+  pizza: [648, 290],
+  waffles: [358, 255],
+  cocoa: [724, 905],
+  bonfire: [565, 1110],
+  photo: [262, 800],
+  crafts: [326, 1130],
 };
 
-// Undirected walkway graph with weights in walking minutes
+// Graph nodes strictly aligned to the illustrated cobblestone pathways (Leaflet CRS.Simple [y, x])
+export const MAP_NODES = {
+  gate: { id: "gate", label: "Main Gate", pos: [88, 240], stall: false },
+  waffles: { id: "waffles", label: "Waffle House", pos: [172, 368], stall: true },
+  pizza: { id: "pizza", label: "Pizza Palace", pos: [478, 342], stall: true },
+  cocoa: { id: "cocoa", label: "Hot Chocolate", pos: [484, 838], stall: true },
+  bonfire: { id: "bonfire", label: "Bonfire Lounge", pos: [412, 1068], stall: true },
+  photo: { id: "photo", label: "Photo Booth", pos: [208, 882], stall: true },
+  crafts: { id: "crafts", label: "Craft Corner", pos: [168, 1098], stall: true },
+
+  // Cobblestone plaza loop & junction waypoints (keep paths strictly on stone walkways)
+  nw_entry: { id: "nw_entry", label: "West Walk", pos: [425, 432], stall: false },
+  w_ring: { id: "w_ring", label: "West Plaza", pos: [370, 480], stall: false },
+  sw_ring: { id: "sw_ring", label: "Southwest Plaza", pos: [272, 514], stall: false },
+  sw_walk: { id: "sw_walk", label: "Pastry Walk", pos: [222, 435], stall: false },
+  s_ring: { id: "s_ring", label: "South Plaza", pos: [212, 650], stall: false },
+  se_ring: { id: "se_ring", label: "Southeast Plaza", pos: [262, 792], stall: false },
+  e_ring: { id: "e_ring", label: "East Plaza", pos: [358, 832], stall: false },
+  ne_ring: { id: "ne_ring", label: "Northeast Plaza", pos: [436, 798], stall: false },
+  e_lane: { id: "e_lane", label: "Fireplace Path", pos: [406, 955], stall: false },
+  craft_lane: { id: "craft_lane", label: "Lantern Walk", pos: [152, 998], stall: false },
+};
+
+// Undirected walkway edges (weights in approximate walking minutes)
 export const MAP_EDGES = [
-  ["gate", "photo", 1],
-  ["gate", "pizza", 2],
-  ["gate", "crafts", 2],
-  ["photo", "plaza", 0.5],
-  ["cocoa", "plaza", 0.5],
-  ["cocoa", "photo", 1],
-  ["pizza", "west", 1],
-  ["waffles", "west", 1],
-  ["west", "plaza", 1],
-  ["pizza", "photo", 1],
-  ["waffles", "cocoa", 1],
-  ["plaza", "east", 1],
-  ["east", "bonfire", 1],
-  ["east", "crafts", 1],
-  ["cocoa", "bonfire", 1],
-  ["bonfire", "crafts", 1],
+  ["gate", "waffles", 0.5],
+  ["waffles", "sw_walk", 0.4],
+  ["sw_walk", "sw_ring", 0.3],
+  ["sw_ring", "w_ring", 0.3],
+  ["w_ring", "nw_entry", 0.2],
+  ["nw_entry", "pizza", 0.3],
+  ["sw_ring", "s_ring", 0.3],
+  ["s_ring", "se_ring", 0.3],
+  ["se_ring", "photo", 0.2],
+  ["se_ring", "e_ring", 0.2],
+  ["e_ring", "ne_ring", 0.2],
+  ["ne_ring", "cocoa", 0.2],
+  ["e_ring", "e_lane", 0.3],
+  ["e_lane", "bonfire", 0.4],
+  ["photo", "craft_lane", 0.5],
+  ["craft_lane", "crafts", 0.5],
 ];
 
 function buildAdjacency() {
@@ -48,6 +69,7 @@ function buildAdjacency() {
 
 const ADJACENCY = buildAdjacency();
 
+// Shortest-path routing over the illustrated walkway graph (Dijkstra's algorithm)
 export function dijkstraRoute(fromId, toId) {
   if (!MAP_NODES[fromId] || !MAP_NODES[toId]) {
     return { path: [], coords: [], minutes: 0 };
@@ -98,6 +120,6 @@ export function dijkstraRoute(fromId, toId) {
   return {
     path,
     coords: path.map((id) => MAP_NODES[id].pos),
-    minutes: Math.round(dist[toId] * 10) / 10,
+    minutes: Math.max(1, Math.round(dist[toId])),
   };
 }

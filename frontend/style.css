@@ -1568,62 +1568,152 @@ progress::-webkit-progress-value {
   color: var(--gold);
 }
 .mapFrame {
-  padding: 14px;
+  padding: 0;
+  overflow: hidden;
   display: grid;
-  gap: 12px;
+  gap: 0;
+  background: #071329;
+  border-color: #ff990044;
 }
 .fqLeaflet {
   width: 100%;
-  height: min(68vh, 560px);
-  border-radius: 14px;
-  background: #071329;
+  aspect-ratio: 1344 / 756;
+  max-height: 76vh;
+  background: #0b1c36;
   z-index: 1;
+}
+.fqLeaflet svg {
+  width: auto;
+  height: auto;
+  flex-shrink: initial;
+}
+.fqLeaflet .leaflet-overlay-pane svg {
+  overflow: visible;
 }
 .fqPinWrap {
   background: transparent;
   border: 0;
 }
-.fqPin {
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 5px 8px;
-  border-radius: 12px;
-  background: #102345ee;
-  border: 2px solid #84ceff;
+.fqFloatLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #07142de8;
+  backdrop-filter: blur(8px);
+  border: 1.5px solid #84ceffcc;
   color: #f7faff;
-  box-shadow: 0 6px 18px #0008;
+  box-shadow: 0 5px 16px #0009;
   font-family: "Outfit Variable", sans-serif;
-  line-height: 1.15;
+  white-space: nowrap;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
 }
-.fqPin.indoor {
-  border-color: #ffb438;
+.fqFloatLabel.indoor {
+  border-color: #ffbf44;
 }
-.fqPin.mine {
+.fqFloatLabel.mine {
   border-color: #4bdfad;
-  background: #0e3336f5;
+  background: #0d3236f2;
+  box-shadow: 0 0 0 4px #4bdfad33, 0 6px 16px #0009;
 }
-.fqPin.rec {
+.fqFloatLabel.rec {
   border-color: #ff9900;
-  box-shadow: 0 0 0 5px #ff990040, 0 8px 20px #0008;
+  background: #1d2638f5;
+  box-shadow: 0 0 0 5px #ff990044, 0 6px 20px #000a;
 }
-.fqPin.paused {
-  opacity: 0.72;
+.fqFloatLabel.paused {
+  opacity: 0.78;
   border-style: dashed;
 }
-.fqPinTag {
+.fqFloatLabel b {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f7faff;
+}
+.fqFloatLabel small {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ff9900;
+  color: #102345;
+}
+.fqFloatLabel.outdoor small {
+  background: #84ceff;
+  color: #07142d;
+}
+.fqFloatLabel.mine small {
+  background: #4bdfad;
+  color: #07142d;
+}
+.fqFloatTag {
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #ffd98a;
+  letter-spacing: 0.06em;
+  color: #ffd085;
 }
-.fqPin b {
-  font-size: 11.5px;
-  white-space: nowrap;
+.fqUserPulse {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
 }
-.fqPin small {
-  font-size: 11px;
-  color: #b7d3fa;
+.fqPulseRing {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ff990055;
+  animation: fqPulse 1.8s ease-out infinite;
+}
+.fqPulseDot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ff9900;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 10px #000b;
+  z-index: 2;
+}
+@keyframes fqPulse {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+path.fqRouteOut {
+  animation: fqDash 0.85s linear infinite;
+  filter: drop-shadow(0 0 6px #ff9900cc);
+}
+path.fqRouteRet {
+  filter: drop-shadow(0 0 4px #38bdf8aa);
+}
+@keyframes fqDash {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.mapLegend {
+  padding: 12px 16px;
+  background: #0b1c36;
+  border-top: 1px solid var(--line);
+}
+.mapLegend .pulseLegend {
+  background: #ff9900;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 3px #ff990044;
 }
 .fqPopup {
   display: grid;
@@ -1831,7 +1921,29 @@ progress::-webkit-progress-value {
     grid-template-columns: 1fr;
   }
   .fqLeaflet {
-    height: 400px;
+    aspect-ratio: 1344 / 756;
+    height: auto;
+    min-height: 225px;
+  }
+  .fqFloatLabel {
+    padding: 2px 6px;
+    gap: 4px;
+    border-width: 1px;
+  }
+  .fqFloatLabel b {
+    font-size: 9px;
+  }
+  .fqFloatLabel small {
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+  .fqFloatTag {
+    font-size: 7px;
+  }
+  .leaflet-bottom.leaflet-left .leaflet-control-zoom {
+    margin: 0 0 8px 8px;
+    transform: scale(0.8);
+    transform-origin: bottom left;
   }
   .extraPlanner {
     padding-bottom: 100px;

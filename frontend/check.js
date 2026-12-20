@@ -114,10 +114,15 @@ try {
 
   // Open Interactive Smart Festival Map (/map)
   await p.goto("/map");
-  await p.getByText(/Winter Carnival Grounds/).waitFor();
+  await p.getByText(/Find warm breaks/).waitFor();
   await p.getByText(/WarmWindow Risk:/).waitFor();
   await p.locator(".leaflet-container").waitFor();
-  await shot(p, "map");
+  await p.waitForTimeout(600);
+  await shot(p, "map-mobile");
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.waitForTimeout(450);
+  await shot(p, "map-desktop");
+  await p.setViewportSize({ width: 390, height: 844 });
   await p.goto("/planner");
   await p.getByText(/Collect cocoa/).waitFor();
 
