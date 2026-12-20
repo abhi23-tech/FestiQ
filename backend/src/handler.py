@@ -61,7 +61,7 @@ def log_error(request_id, status, kind, path=''):
     print(json.dumps(dict(level='ERROR', requestId=request_id, status=status, error=kind, path=path)))
 
 
-def request(repo, method, path, headers, raw):
+def request(repo, method, path, headers, raw, query=None):
     require(headers.get('origin', ORIGIN) == ORIGIN, 'Origin denied', 403)
     require(len(raw.encode('utf-8')) < 4096, 'Request too large', 413)
     try:
@@ -115,7 +115,7 @@ def request(repo, method, path, headers, raw):
             old = db['retries'][rid]
             require(old['signature'] == signature, 'Key already used')
             return old['result']
-        result = operate(db, method, path, body, owner, role, now, DEMO, environment=env_info)
+        result = operate(db, method, path, body, owner, role, now, DEMO, environment=env_info, query=query)
         if method != 'GET':
             cache = db['retries']
             require(len(cache) < 128, 'Too many changes. Wait a moment.', 429)
@@ -125,9 +125,9 @@ def request(repo, method, path, headers, raw):
     return transaction(repo, apply, DEMO)
 
 
-def respond(repo, method, path, headers, raw, request_id='local'):
+def respond(repo, method, path, headers, raw, request_id='local', query=None):
     try:
-        return 200, request(repo, method, path, headers, raw)
+        return 200, request(repo, method, path, headers, raw, query=query)
     except Error as e:
         if e.status >= 500:
             log_error(request_id, e.status, type(e).__name__, path)
@@ -156,5 +156,6 @@ def handler(event, context):
         {k.lower(): v for k, v in (event.get('headers') or {}).items()},
         event.get('body') or '',
         request_id=req_id,
+        query=event.get('queryStringParameters') or {},
     )
     return dict(statusCode=status, headers=cors(), body=json.dumps(data))

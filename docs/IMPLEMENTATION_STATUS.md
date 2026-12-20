@@ -24,10 +24,12 @@ No university or college branding exists in `README.md`, `docs/`, `frontend/`, o
 | SAM Local API (`http://127.0.0.1:3000`) integration script | **Passed** | Verified `/health` (`AWS Local — SAM + DynamoDB Local`), `/stalls`, guest token, idempotent join `P027`, counter 2 (`15 → 8`), WarmWindow withdrawal, `P021–P027`, admin analytics (`7` served / `6` sim / `1` guest), `v = 29` |
 | DynamoDB Local persistence across container restart | **Passed** | Stopped and restarted `festiq-ddb` on `festiq-ddb-data`; item version `v = 29` persisted |
 | Two-tab Chrome E2E on **SAM Local + DynamoDB Local** | **Passed** | `Two-tab WarmWindow demo passed`, 0 console/page errors, live badge `AWS Local — SAM + DynamoDB Local`, DynamoDB `v: 31 → 64` |
-| Backend unit + Lambda contract tests | **Passed (21/21)** | SQLite + mocked DynamoDB contract checks |
+| Backend unit + Lambda + ML/risk contract tests | **Passed (26/26)** | Added `backend/test_ml.py` covering RF inference & WMA fallback, Monte Carlo risk (`Low`/`High`), counter-change risk recalculation, `/forecast`, and `/recommendations` |
 | Frontend ESLint (`eslint .`) | **Passed (0 errors)** | Clean |
-| Frontend unit tests (`rules.test.js`) | **Passed (3/3)** | QR validation, WarmWindow states, adaptive polling |
-| Frontend production build (`vite build`) | **Passed** | Clean bundle |
+| Frontend unit tests (`rules.test.js`) | **Passed (4/4)** | Added Dijkstra shortest-path routing tests |
+| Frontend production build (`vite build && node spa-routes.mjs`) | **Passed** | `138 modules`, 13 SPA routes + `404.html` (includes `/map`) |
+| Two-tab Chrome E2E (`check.js` on `rehearsal.db`) | **Passed** | Verified 6 stalls, `+15 min` congestion forecast, `P027`, Monte Carlo risk card, `/map` Leaflet `CRS.Simple` + Dijkstra route, personalized recommendations, `15 → 8 min` withdrawal, `Sim: 6` / `Guest: 1`, offline recovery (0 errors) |
+| AI / Map upgrade deployment to AWS Cloud | **Pending approval** | Local build & tests passed; existing live `ap-south-1` stack remains at the previous 6-stall version until approved to push/update |
 | Live AWS Cloud backend (`festiq`, `ap-south-1`) | **Deployed & smoke-tested** | `ApiUrl`: `https://737lnua8zh.execute-api.ap-south-1.amazonaws.com`; DynamoDB `festiq-EventTable-SGO8P8UZ5ZK2`; `/health` = `AWS Cloud`, `/stalls` = 200, `/sessions/demo` = 403, `/admin/analytics` unauth = 401 |
 | Live Amplify Gen 3 HTTPS frontend | **Deployed & verified** | `https://festiq-xaxc75.amplify.app` — loaded in real browser with green `AWS Cloud` badge and all 3 stalls; fixed Rollup `EMFILE` via direct `lucide-react` icon imports (`1695 → 89` modules) |
 | Cognito staff accounts (`vendor`, `barista`, `camera`, `admin`) | **Configured** | Created in `ap-south-1_PKfVIPJhz` with password saved only in gitignored `backend/.cloud-staff-password`; `sub → role` `Assignments` applied to `festiq` stack |

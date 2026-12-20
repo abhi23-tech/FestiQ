@@ -16,7 +16,11 @@
       "initialServiceMean": 2.4,
       "counters": 1,
       "maxCounters": 2,
-      "seedWaiting": 6
+      "seedWaiting": 6,
+      "avgPriceInr": 180,
+      "interests": ["food", "savory"],
+      "warmthLevel": "low",
+      "mapPos": [470, 250]
     },
     {
       "id": "cocoa",
@@ -28,7 +32,11 @@
       "initialServiceMean": 2.5,
       "counters": 1,
       "maxCounters": 2,
-      "seedWaiting": 2
+      "seedWaiting": 2,
+      "avgPriceInr": 90,
+      "interests": ["drinks", "sweet", "warm"],
+      "warmthLevel": "high",
+      "mapPos": [290, 560]
     },
     {
       "id": "photo",
@@ -40,7 +48,11 @@
       "initialServiceMean": 2.0,
       "counters": 1,
       "maxCounters": 2,
-      "seedWaiting": 4
+      "seedWaiting": 4,
+      "avgPriceInr": 120,
+      "interests": ["photos", "creative"],
+      "warmthLevel": "medium",
+      "mapPos": [510, 590]
     },
     {
       "id": "waffles",
@@ -52,7 +64,11 @@
       "initialServiceMean": 2.2,
       "counters": 1,
       "maxCounters": 2,
-      "seedWaiting": 3
+      "seedWaiting": 3,
+      "avgPriceInr": 150,
+      "interests": ["food", "sweet"],
+      "warmthLevel": "low",
+      "mapPos": [260, 270]
     },
     {
       "id": "bonfire",
@@ -64,7 +80,11 @@
       "initialServiceMean": 3.0,
       "counters": 1,
       "maxCounters": 2,
-      "seedWaiting": 3
+      "seedWaiting": 3,
+      "avgPriceInr": 0,
+      "interests": ["warm", "relax"],
+      "warmthLevel": "high",
+      "mapPos": [240, 890]
     },
     {
       "id": "crafts",
@@ -76,7 +96,11 @@
       "initialServiceMean": 2.5,
       "counters": 1,
       "maxCounters": 2,
-      "seedWaiting": 4
+      "seedWaiting": 4,
+      "avgPriceInr": 100,
+      "interests": ["creative", "warm"],
+      "warmthLevel": "medium",
+      "mapPos": [490, 910]
     }
   ],
   "walkingMinutes": {

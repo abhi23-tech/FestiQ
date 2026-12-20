@@ -56,6 +56,10 @@ try {
   await p.goto("/");
   await see(p, "Pizza Palace");
   await p.getByText(process.env.EXPECT_ENV || "SQLite Development").first().waitFor();
+  await p.getByText(/Predictive Queue Congestion/i).waitFor();
+  await p.getByRole("button", { name: "+15 min" }).click();
+  await p.getByText(/Estimated forecast \(\+15 min\)/).waitFor();
+  await p.getByRole("button", { name: "Now", exact: true }).click();
   await shot(p, "desktop");
   await p.setViewportSize({ width: 390, height: 844 });
   await shot(p, "mobile");
@@ -100,11 +104,22 @@ try {
   await p.getByText(/Potential indoor time:/).first().waitFor();
   await shot(p, "ticket");
 
-  // Open Planner -> WarmWindow cocoa break breakdown
+  // Open Planner -> WarmWindow cocoa break breakdown + Risk + Personalized recs
   await click(p, "View break plan");
   await p.getByText(/Collect cocoa/).waitFor();
   await p.getByText(/Potential indoor time: 6 min/).first().waitFor();
+  await p.getByText(/Missed-turn risk:/).first().waitFor();
+  await p.getByText(/Personalized Recommendations/i).waitFor();
   await shot(p, "planner");
+
+  // Open Interactive Smart Festival Map (/map)
+  await p.goto("/map");
+  await p.getByText(/Winter Carnival Grounds/).waitFor();
+  await p.getByText(/WarmWindow Risk:/).waitFor();
+  await p.locator(".leaflet-container").waitFor();
+  await shot(p, "map");
+  await p.goto("/planner");
+  await p.getByText(/Collect cocoa/).waitFor();
 
   // Vendor login -> optimization suggestion (17 -> 8, 9 min reduction)
   await v.goto("/login");

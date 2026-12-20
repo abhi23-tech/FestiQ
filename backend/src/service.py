@@ -2,6 +2,12 @@ import json
 import math
 import secrets
 from pathlib import Path
+from ml import (
+    predict_wait_rf,
+    simulate_missed_turn_risk,
+    forecast_stall,
+    recommend_activities,
+)
 
 CONFIG = json.loads(Path(__file__).with_name('stalls.json').read_text(encoding='utf-8'))
 CALL_WINDOW = int(CONFIG['callWindowSeconds'])
@@ -78,6 +84,11 @@ def make_stall(cfg, now, fixtures=False):
         waitSum=0,
         samples=0,
         lastEvent=None,
+        avgPriceInr=int(cfg.get('avgPriceInr', 100)),
+        interests=list(cfg.get('interests', [])),
+        warmthLevel=cfg.get('warmthLevel', 'medium' if cfg['indoor'] else 'low'),
+        mapPos=list(cfg.get('mapPos', [350, 600])),
+        recentJoins=[],
     )
     if fixtures:
         for i in range(int(cfg['seedWaiting'])):
@@ -97,11 +108,20 @@ def ensure_stall_defaults(s):
         s.setdefault('indoor', bool(cfg['indoor']))
         s.setdefault('activityDuration', int(cfg['activityDuration']))
         s.setdefault('maxCounters', int(cfg.get('maxCounters', 2)))
+        s.setdefault('avgPriceInr', int(cfg.get('avgPriceInr', 100)))
+        s.setdefault('interests', list(cfg.get('interests', [])))
+        s.setdefault('warmthLevel', cfg.get('warmthLevel', 'medium' if cfg['indoor'] else 'low'))
+        s.setdefault('mapPos', list(cfg.get('mapPos', [350, 600])))
     else:
         s.setdefault('category', 'General')
         s.setdefault('indoor', bool(s.get('walk', 0)))
         s.setdefault('activityDuration', 1)
         s.setdefault('maxCounters', 2)
+        s.setdefault('avgPriceInr', 100)
+        s.setdefault('interests', [])
+        s.setdefault('warmthLevel', 'medium' if s.get('indoor') else 'low')
+        s.setdefault('mapPos', [350, 600])
+    s.setdefault('recentJoins', [])
     s.setdefault('observedHistory', list(s.get('history', [])))
     s.setdefault('simulatedHistory', [])
     s.setdefault('simulatedServed', 0)
@@ -232,16 +252,40 @@ def safety_buffer(primary_eta):
     return max(SAFETY_MIN, math.ceil(primary_eta * SAFETY_RATIO))
 
 
+def arrival_and_cancel_rates(s, now):
+    joins = [ts for ts in s.get('recentJoins', []) if (now - ts) <= 1800]
+    if len(joins) >= 2:
+        span_min = max(1.0, (max(joins) - min(joins)) / 60.0)
+        arr_rate = min(1.8, len(joins) / span_min)
+        rate_source = 'Observed'
+    else:
+        # Illustrative baseline scaled modestly by active queue shape
+        waiting = sum(1 for t in s['line'] if t['state'] == 'WAITING')
+        arr_rate = round(min(1.2, 0.16 + 0.04 * waiting), 3)
+        rate_source = 'Illustrative'
+    total = s.get('served', 0) + s.get('cancelled', 0) + len(s['line'])
+    cancel_rate = round(s.get('cancelled', 0) / total, 3) if total else 0.0
+    return round(arr_rate, 3), cancel_rate, rate_source
+
+
 def public(s, now):
     ensure_stall_defaults(s)
-    _, raw_eta, source = estimate_exact(s, now)
+    mean_val, source = service_mean(s)
+    _, raw_eta, _ = estimate_exact(s, now)
     eta = None if raw_eta is None else math.ceil(raw_eta)
+    waiting = sum(1 for t in s['line'] if t['state'] == 'WAITING')
+    arr_rate, cancel_rate, rate_source = arrival_and_cancel_rates(s, now)
+    ai_pred = predict_wait_rf(waiting, s['counters'], mean_val, arr_rate, cancel_rate, raw_eta)
     return dict(
         id=s['id'],
         name=s['name'],
         category=s['category'],
         indoor=s['indoor'],
         activityDuration=s['activityDuration'],
+        avgPriceInr=s['avgPriceInr'],
+        interests=s['interests'],
+        warmthLevel=s['warmthLevel'],
+        mapPos=s['mapPos'],
         walk=walk_time('pizza', s['id']),
         walkingTimes={k: walk_time(s['id'], k) for k in WALK_MATRIX},
         paused=s['paused'],
@@ -255,8 +299,12 @@ def public(s, now):
         etaSource=source,
         measured=source == 'Observed',
         active=len(s['line']),
-        waiting=sum(1 for t in s['line'] if t['state'] == 'WAITING'),
-        mean=round(service_mean(s)[0], 2),
+        waiting=waiting,
+        mean=round(mean_val, 2),
+        arrivalRate=arr_rate,
+        cancelRate=cancel_rate,
+        rateSource=rate_source,
+        aiPrediction=ai_pred,
     )
 
 
@@ -487,12 +535,52 @@ def evaluate_warm_window(db, primary, t, stalls_pub, now, record_state=False):
     walk_total = (best['walkOut'] + best['walkBack']) if best else 0
     potential_reduction = min(eta, potential_indoor) if best else 0
 
+    # Monte Carlo missed-turn risk simulation for recommended break (or nearest indoor candidate when STAY_NEARBY)
+    risk = None
+    risk_target = best
+    if not risk_target:
+        indoor_open = [d for d in stalls_pub if d['indoor'] and d['id'] != primary['id'] and not d['paused'] and d['eta'] is not None]
+        if indoor_open:
+            risk_target = min(
+                indoor_open,
+                key=lambda d: walk_time(primary['id'], d['id']) + d['eta'] + d['activityDuration'] + walk_time(d['id'], primary['id']),
+            )
+    if risk_target:
+        p_mean, _ = service_mean(primary)
+        p_waiting_ahead = 0
+        for item in primary['line']:
+            if item == t:
+                break
+            if item['state'] == 'WAITING':
+                p_waiting_ahead += 1
+        d_stall = db['stalls'].get(risk_target['id'])
+        d_mean, _ = service_mean(d_stall) if d_stall else (float(risk_target.get('mean', 2.5)), 'Seeded')
+        d_waiting = risk_target.get('waiting', 0)
+        risk = simulate_missed_turn_risk(
+            primary_mean=p_mean,
+            primary_ahead=p_waiting_ahead,
+            primary_counters=primary['counters'],
+            primary_workloads=counter_workloads(primary, now),
+            primary_observed_history=primary.get('observedHistory', []),
+            dest_mean=d_mean,
+            dest_waiting=d_waiting,
+            dest_counters=risk_target.get('counters', 1),
+            walk_out=walk_time(primary['id'], risk_target['id']),
+            walk_back=walk_time(risk_target['id'], primary['id']),
+            activity_duration=int(risk_target.get('activityDuration', 1)),
+            call_window_seconds=CALL_WINDOW,
+            trials=400,
+        )
+        risk['destinationId'] = risk_target['id']
+        risk['destinationName'] = risk_target['name']
+
     return dict(
         state=state,
         primaryEta=eta,
         primaryEtaExact=round(raw_eta, 2),
         buffer=buf,
         plan=best,
+        risk=risk,
         reason=reason,
         changed=changed,
         prevEta=prev_eta if changed else None,
@@ -569,8 +657,34 @@ def snapshot(db, user, now, environment=None):
     return result
 
 
-def operate(db, method, path, body, user, role, now, demo, environment=None):
+def build_forecasts(stalls, now):
+    rows = []
+    for s in stalls.values():
+        pub = public(s, now)
+        mean_val, _ = service_mean(s)
+        arr_rate, cancel_rate, rate_source = arrival_and_cancel_rates(s, now)
+        horizons = [
+            forecast_stall(pub, mean_val, arr_rate, cancel_rate, h, s['maxCounters'])
+            for h in (0, 15, 30)
+        ]
+        rows.append(dict(
+            id=s['id'],
+            name=s['name'],
+            indoor=s['indoor'],
+            paused=s['paused'],
+            counters=s['counters'],
+            maxCounters=s['maxCounters'],
+            arrivalRate=arr_rate,
+            cancelRate=cancel_rate,
+            rateSource=rate_source,
+            horizons=horizons,
+        ))
+    return rows
+
+
+def operate(db, method, path, body, user, role, now, demo, environment=None, query=None):
     ensure_db_defaults(db)
+    query = query or {}
     parts = path.strip('/').split('/')
     get = method == 'GET'
     post = method == 'POST'
@@ -580,6 +694,36 @@ def operate(db, method, path, body, user, role, now, demo, environment=None):
         res = dict(
             stalls=[public(s, now) for s in stalls.values()],
             config=dict(callWindowSeconds=CALL_WINDOW, graceWindowSeconds=GRACE_WINDOW),
+        )
+        if environment:
+            res['environment'] = environment
+        return res
+    if get and path == '/forecast':
+        res = dict(
+            now=now,
+            disclaimer='Forecasts for +15 min and +30 min are estimated projections using an exported scikit-learn RandomForestRegressor trained on simulated carnival data (not live measurements).',
+            rows=build_forecasts(stalls, now),
+        )
+        if environment:
+            res['environment'] = environment
+        return res
+    if get and path == '/recommendations':
+        stalls_pub = [public(s, now) for s in stalls.values()]
+        interests_raw = query.get('interests', '')
+        prefs = dict(
+            interests=[x.strip() for x in interests_raw.split(',') if x.strip()] if isinstance(interests_raw, str) else [],
+            budgetInr=int(query['budget']) if str(query.get('budget', '')).isdigit() else 250,
+            availableMinutes=int(query['time']) if str(query.get('time', '')).isdigit() else 20,
+            maxWalkMinutes=int(query['walk']) if str(query.get('walk', '')).isdigit() else 3,
+            preferIndoor=str(query.get('indoor', '1')) not in ('0', 'false', 'False'),
+        )
+        current_id = query.get('current') or None
+        if current_id and current_id not in stalls:
+            current_id = None
+        res = dict(
+            now=now,
+            preferences=prefs,
+            recommendations=recommend_activities(stalls_pub, current_id, walk_time, prefs),
         )
         if environment:
             res['environment'] = environment
@@ -628,13 +772,20 @@ def operate(db, method, path, body, user, role, now, demo, environment=None):
         if parts[1:2] == ['stalls']:
             require(parts[2:3] == [role], 'Wrong stall', 403)
             if get and parts[3:] == ['queue']:
-                res = public(s, now) | dict(
+                pub_s = public(s, now)
+                mean_val, _ = service_mean(s)
+                arr_rate, cancel_rate, _ = arrival_and_cancel_rates(s, now)
+                res = pub_s | dict(
                     line=[
                         {k: v for k, v in clean(t).items() if k not in ('warmPrev', 'warmNotice')}
                         for t in s['line']
                     ],
                     now=now,
                     suggestion=vendor_suggestion(s, now),
+                    forecasts=[
+                        forecast_stall(pub_s, mean_val, arr_rate, cancel_rate, h, s['maxCounters'])
+                        for h in (0, 15, 30)
+                    ],
                     config=dict(callWindowSeconds=CALL_WINDOW, graceWindowSeconds=GRACE_WINDOW),
                 )
                 if environment:
@@ -725,6 +876,9 @@ def operate(db, method, path, body, user, role, now, demo, environment=None):
             require(s, 'Unknown stall', 404)
             require(not s['paused'] and len(s['line']) < 80, 'Paused or full')
             issue(s, user, now)
+            s.setdefault('recentJoins', []).append(now)
+            if len(s['recentJoins']) > 20:
+                del s['recentJoins'][:-20]
             record_event(db, s['id'], 'JOINED', now)
             db['last'].pop(user, None)
             return snapshot(db, user, now, environment=environment)

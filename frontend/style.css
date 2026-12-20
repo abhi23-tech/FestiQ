@@ -1453,3 +1453,387 @@ progress::-webkit-progress-value {
     font-size: 22px;
   }
 }
+
+/* Monte Carlo missed-turn risk card */
+.riskCard {
+  border-radius: 14px;
+  padding: 12px 14px;
+  border: 1px solid #4bdfad55;
+  background: #0d2b2e;
+  display: grid;
+  gap: 6px;
+}
+.riskCard.medium {
+  border-color: #ffb23277;
+  background: #33230f;
+}
+.riskCard.high {
+  border-color: #ff8b7577;
+  background: #3b1c1c;
+}
+.riskCard p {
+  margin: 0;
+  font-size: 13px;
+  color: #edf4ff;
+}
+.riskPct {
+  font-weight: 800;
+  font-size: 17px;
+  color: #8bf0cc;
+}
+.riskCard.medium .riskPct {
+  color: #ffd085;
+}
+.riskCard.high .riskPct {
+  color: #ffb19a;
+}
+.riskMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: #c2d6f2;
+}
+.riskDrivers {
+  margin: 2px 0 0 18px;
+  padding: 0;
+  font-size: 12px;
+  color: #dce9fc;
+  list-style: disc;
+}
+.riskInline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  background: #0d2b2e;
+  border: 1px solid #4bdfad55;
+}
+.riskInline.medium {
+  background: #33230f;
+  border-color: #ffb23277;
+}
+.riskInline.high {
+  background: #3b1c1c;
+  border-color: #ff8b7577;
+}
+
+/* Interactive Smart Festival Map (React Leaflet CRS.Simple) */
+.mapPage {
+  display: grid;
+  gap: 18px;
+}
+.mapControls {
+  display: grid;
+  gap: 14px;
+}
+.routeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+}
+.routeBar label,
+.prefSelects label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: #b7c9e6;
+}
+.routeBar select,
+.prefSelects select {
+  background: #0b1c36;
+  color: #f7faff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-height: 44px;
+}
+.routeSummary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #091a34;
+  border: 1px solid var(--line);
+  flex: 1;
+  min-width: 240px;
+}
+.routeSummary svg {
+  color: var(--gold);
+}
+.mapFrame {
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+.fqLeaflet {
+  width: 100%;
+  height: min(68vh, 560px);
+  border-radius: 14px;
+  background: #071329;
+  z-index: 1;
+}
+.fqPinWrap {
+  background: transparent;
+  border: 0;
+}
+.fqPin {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: #102345ee;
+  border: 2px solid #84ceff;
+  color: #f7faff;
+  box-shadow: 0 6px 18px #0008;
+  font-family: "Outfit Variable", sans-serif;
+  line-height: 1.15;
+}
+.fqPin.indoor {
+  border-color: #ffb438;
+}
+.fqPin.mine {
+  border-color: #4bdfad;
+  background: #0e3336f5;
+}
+.fqPin.rec {
+  border-color: #ff9900;
+  box-shadow: 0 0 0 5px #ff990040, 0 8px 20px #0008;
+}
+.fqPin.paused {
+  opacity: 0.72;
+  border-style: dashed;
+}
+.fqPinTag {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffd98a;
+}
+.fqPin b {
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.fqPin small {
+  font-size: 11px;
+  color: #b7d3fa;
+}
+.fqPopup {
+  display: grid;
+  gap: 5px;
+  color: #102345;
+  min-width: 180px;
+}
+.fqPopup p {
+  margin: 2px 0;
+  color: #102345;
+  font-size: 13px;
+}
+.fqPopup small {
+  color: #425a7a;
+}
+.fqPopupBtns {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.fqPopupBtns button,
+.fqPopupBtns .btn {
+  padding: 6px 10px;
+  min-height: 36px;
+  font-size: 12px;
+  color: #102345;
+  border-color: #b8c9de;
+  background: #eef4fc;
+}
+.fqPopupBtns .primary {
+  background: #ff9900;
+  border-color: #ff9900;
+  color: #102345;
+}
+.mapLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  font-size: 13px;
+  color: #c2d6f2;
+  justify-content: center;
+}
+.mapLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.mapLegend .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.mapLegend .outRoute {
+  background: #ff9900;
+}
+.mapLegend .retRoute {
+  background: #84ceff;
+}
+.mapLegend .recDot {
+  border: 2px solid #ff9900;
+  background: #102345;
+}
+.mapLegend .mineDot {
+  background: #4bdfad;
+}
+
+/* Predictive queue congestion & personalized recommendations */
+.forecastPanel {
+  margin-top: 28px;
+  display: grid;
+  gap: 16px;
+}
+.forecastGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.forecastTile {
+  background: #091b38;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+}
+.forecastTile.busy {
+  border-color: #ff8b7566;
+}
+.forecastTile.moderate {
+  border-color: #ffb23266;
+}
+.forecastTile.calm {
+  border-color: #4bdfad55;
+}
+.congBadge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #163259;
+  color: #d6e6ff;
+}
+.congBadge.calm {
+  background: #0d2b2e;
+  color: #8bf0cc;
+}
+.congBadge.moderate {
+  background: #33230f;
+  color: #ffd085;
+}
+.congBadge.busy {
+  background: #3b1c1c;
+  color: #ffb19a;
+}
+.forecastNums {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.forecastNums span {
+  font-size: 18px;
+  font-weight: 700;
+}
+.forecastAdvice {
+  color: #ffd085;
+  font-size: 12px;
+}
+.vendorForecasts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.vfChip {
+  background: #091b38;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 3px;
+}
+.extraPlanner {
+  margin-top: -12px;
+  padding-bottom: 50px;
+}
+.recsPanel {
+  display: grid;
+  gap: 14px;
+}
+.prefRow {
+  display: grid;
+  gap: 12px;
+}
+.prefSelects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+}
+.indoorToggle[aria-pressed="true"] {
+  background: #ffae241c;
+  color: #ffc35d;
+  border-color: #ffae2499;
+}
+.recsList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.recItem {
+  background: #091b38;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+}
+.recItem small {
+  display: block;
+  font-size: 12px;
+}
+.recScore {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd085;
+  background: #ff990018;
+  border: 1px solid #ff990055;
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .forecastGrid,
+  .recsList,
+  .vendorForecasts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .forecastGrid,
+  .recsList,
+  .vendorForecasts {
+    grid-template-columns: 1fr;
+  }
+  .fqLeaflet {
+    height: 400px;
+  }
+  .extraPlanner {
+    padding-bottom: 100px;
+  }
+}

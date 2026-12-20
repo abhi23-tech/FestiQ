@@ -8,6 +8,7 @@ import {
   staleThresholdMs,
   withJitter,
 } from "./rules.js";
+import { dijkstraRoute } from "./routing.js";
 
 test("trusted stall routes", () => {
   const scan = (v) => parseQR(v, "https://fest.test", [{ id: "pizza" }]);
@@ -52,4 +53,23 @@ test("adaptive polling intervals and stale thresholds", () => {
   assert.ok(staleThresholdMs(2500) >= 20000);
   assert.equal(withJitter(10000, 0), 9000);
   assert.equal(withJitter(10000, 1), 11000);
+});
+
+test("Dijkstra festival map routing finds shortest paths", () => {
+  const same = dijkstraRoute("pizza", "pizza");
+  assert.equal(same.minutes, 0);
+  assert.deepEqual(same.path, ["pizza"]);
+
+  const toCocoa = dijkstraRoute("pizza", "cocoa");
+  assert.equal(toCocoa.path[0], "pizza");
+  assert.equal(toCocoa.path.at(-1), "cocoa");
+  assert.equal(toCocoa.minutes, 2);
+  assert.ok(toCocoa.coords.length >= 2);
+
+  const toCrafts = dijkstraRoute("pizza", "crafts");
+  assert.equal(toCrafts.path.at(-1), "crafts");
+  assert.ok(toCrafts.minutes > 0 && toCrafts.minutes <= 4);
+
+  const bad = dijkstraRoute("unknown", "pizza");
+  assert.deepEqual(bad.path, []);
 });

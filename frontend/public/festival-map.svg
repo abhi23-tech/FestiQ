@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="70%">
+      <stop offset="0%" stop-color="#142d56"/>
+      <stop offset="100%" stop-color="#071329"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffb438" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#ffb438" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff9900" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ff9900" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Night ground -->
+  <rect width="1200" height="700" fill="url(#bg)"/>
+
+  <!-- Decorative border frame with marigold garland dots -->
+  <rect x="22" y="22" width="1156" height="656" rx="28" fill="none" stroke="#ff990044" stroke-width="2" stroke-dasharray="10 8"/>
+  <rect x="34" y="34" width="1132" height="632" rx="22" fill="#0c1f3d" fill-opacity="0.55" stroke="#84ceff22" stroke-width="1"/>
+
+  <!-- Subtle stars / ambient bokeh -->
+  <g fill="#ffe29a" opacity="0.45">
+    <circle cx="95" cy="90" r="2.2"/><circle cx="160" cy="145" r="1.5"/><circle cx="1090" cy="110" r="2.2"/>
+    <circle cx="1020" cy="160" r="1.5"/><circle cx="120" cy="600" r="2"/><circle cx="1085" cy="595" r="2.2"/>
+    <circle cx="420" cy="80" r="1.8"/><circle cx="760" cy="82" r="2"/><circle cx="70" cy="360" r="1.5"/>
+    <circle cx="1130" cy="340" r="1.8"/><circle cx="385" cy="620" r="1.4"/><circle cx="820" cy="625" r="1.6"/>
+  </g>
+
+  <!-- Ambient warm zones -->
+  <circle cx="560" cy="390" r="175" fill="url(#glow)"/>
+  <circle cx="560" cy="255" r="110" fill="url(#warmGlow)"/>
+  <circle cx="895" cy="240" r="120" fill="url(#warmGlow)"/>
+  <circle cx="910" cy="490" r="105" fill="url(#warmGlow)"/>
+
+  <!-- Zone grounds -->
+  <rect x="135" y="135" width="245" height="440" rx="28" fill="#173157" fill-opacity="0.55" stroke="#84ceff33" stroke-width="1.5"/>
+  <text x="257" y="168" fill="#9bc2f0" font-family="Outfit, sans-serif" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="2">OUTDOOR FOOD COURT</text>
+
+  <rect x="445" y="135" width="260" height="430" rx="28" fill="#1d355b" fill-opacity="0.65" stroke="#ffbf4444" stroke-width="1.5"/>
+  <text x="575" y="168" fill="#ffd98a" font-family="Outfit, sans-serif" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="2">CENTRAL FAIR PLAZA</text>
+
+  <rect x="765" y="135" width="285" height="440" rx="28" fill="#232c4d" fill-opacity="0.72" stroke="#ff990055" stroke-width="1.5"/>
+  <text x="907" y="168" fill="#ffd085" font-family="Outfit, sans-serif" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="2">INDOOR WARM ZONE</text>
+
+  <!-- Walking paths (CRS.Simple matches MAP_EDGES: y is inverted from Leaflet [y,x] -> SVG cy=700-y!) -->
+  <g stroke="#294872" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- gate(600,615)->svg(600,85)? Wait: Leaflet CRS.Simple y increases upward, so SVG_Y = 700 - y -->
+    <!-- Let's draw paths matching SVG coordinates directly AND match in FestivalMap imageBounds -->
+    <path d="M 600 85 L 590 195 L 560 310 L 560 445"/>
+    <path d="M 600 85 L 250 230 L 340 335 L 560 310"/>
+    <path d="M 600 85 L 910 210 L 815 335 L 560 310"/>
+    <path d="M 250 230 L 270 440 L 340 335"/>
+    <path d="M 250 230 L 590 195"/>
+    <path d="M 270 440 L 560 445 L 895 460 L 815 335"/>
+    <path d="M 895 460 L 910 210"/>
+  </g>
+  <g stroke="#d5e6ff" stroke-opacity="0.32" stroke-width="2.5" stroke-dasharray="6 8" stroke-linecap="round" fill="none">
+    <path d="M 600 85 L 590 195 L 560 310 L 560 445"/>
+    <path d="M 600 85 L 250 230 L 340 335 L 560 310"/>
+    <path d="M 600 85 L 910 210 L 815 335 L 560 310"/>
+    <path d="M 250 230 L 270 440 L 340 335"/>
+    <path d="M 250 230 L 590 195"/>
+    <path d="M 270 440 L 560 445 L 895 460 L 815 335"/>
+    <path d="M 895 460 L 910 210"/>
+  </g>
+
+  <!-- Central Ferris Wheel Landmark at (560, 310) -->
+  <g transform="translate(560,310)" filter="url(#softGlow)">
+    <circle r="44" fill="#0d2344" stroke="#ffb438" stroke-width="2.5" stroke-opacity="0.9"/>
+    <circle r="31" fill="none" stroke="#ffd885" stroke-width="1.2" stroke-opacity="0.6"/>
+    <g stroke="#ffbf44" stroke-opacity="0.55" stroke-width="1.3">
+      <line x1="-44" y1="0" x2="44" y2="0"/><line x1="0" y1="-44" x2="0" y2="44"/>
+      <line x1="-31" y1="-31" x2="31" y2="31"/><line x1="31" y1="-31" x2="-31" y2="31"/>
+    </g>
+    <circle r="6" fill="#ff9900"/>
+  </g>
+
+  <!-- Decorative trees -->
+  <g fill="#1c4a4e" stroke="#4bdfad44" stroke-width="1.2">
+    <circle cx="95" cy="240" r="22"/><circle cx="105" cy="280" r="16"/><circle cx="88" cy="470" r="20"/>
+    <circle cx="1105" cy="255" r="22"/><circle cx="1095" cy="465" r="19"/><circle cx="430" cy="600" r="17"/>
+    <circle cx="725" cy="595" r="19"/>
+  </g>
+
+  <!-- Main Gate arch (bottom in CRS.Simple y=615 -> SVG y=85, wait let's put title bottom, gate top/bottom clearly labeled by Leaflet marker) -->
+  <g transform="translate(600,85)">
+    <rect x="-56" y="-18" width="112" height="36" rx="12" fill="#232f3e" stroke="#ff9900" stroke-width="2"/>
+    <text y="5" fill="#ffd98a" font-family="Outfit, sans-serif" font-size="13" font-weight="700" text-anchor="middle">MAIN GATE</text>
+  </g>
+
+  <!-- Footer / Map Title -->
+  <g transform="translate(600,636)">
+    <text y="0" fill="#ffffff" font-family="Outfit, sans-serif" font-size="22" font-weight="800" text-anchor="middle" letter-spacing="1.5">WINTER CARNIVAL · PUNE</text>
+    <text y="22" fill="#9fc2eb" font-family="Outfit, sans-serif" font-size="13" font-weight="500" text-anchor="middle">Interactive Mela Grounds · Click any stall for live wait &amp; Dijkstra walking route</text>
+  </g>
+</svg>

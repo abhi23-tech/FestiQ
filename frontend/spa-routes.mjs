@@ -7,6 +7,7 @@ const routes = [
   "explore",
   "queue",
   "planner",
+  "map",
   "login",
   "vendor",
   "admin",

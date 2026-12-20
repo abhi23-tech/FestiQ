@@ -12,7 +12,11 @@ At a winter festival, standing outside guessing how long a line will take wastes
 
 ## Key Features
 
-- **WarmWindow Decision Engine:** Explicit states (`INDOOR_BREAK`, `STAY_NEARBY`, `RETURN_NOW`, `CONNECTION_STALE`) with explainable change reasons (e.g., `"15 min → 8 min · Pizza Palace opened another counter"`). Never reserves a second queue spot silently.
+- **WarmWindow Decision Engine + Missed-Turn Risk:** Explicit states (`INDOOR_BREAK`, `STAY_NEARBY`, `RETURN_NOW`, `CONNECTION_STALE`) with explainable change reasons (e.g., `"15 min → 8 min · Pizza Palace opened another counter"`) and a **400-trial Monte Carlo missed-turn risk simulation** (`Low` / `Medium` / `High`, exact `%`, return buffer, variability source, and drivers). Never reserves a second queue spot silently.
+- **AI Waiting-Time Prediction (Simulated Training + Fallback):** Trained with **`scikit-learn` `RandomForestRegressor`** ([backend/ml/train_rf.py](backend/ml/train_rf.py)) on 2,400 clearly labeled **simulated** winter-carnival snapshots (held-out simulated split: `MAE = 2.188 min`, `RMSE = 3.012 min`, `R² = 0.9784`). Exported to [backend/src/rf_model.json](backend/src/rf_model.json) (`97.1 KB`) so AWS Lambda runs pure-Python tree inference with zero `numpy`/`scipy` bloat and falls back cleanly to the weighted moving average / workload simulator.
+- **Interactive Smart Festival Map (`/map`):** Built with **React Leaflet (`CRS.Simple`)**, a custom illustrated Indian winter carnival SVG map ([frontend/public/festival-map.svg](frontend/public/festival-map.svg)), live stall markers, **Dijkstra shortest-path walking routes** ([frontend/routing.js](frontend/routing.js)), and highlighted outbound/return WarmWindow paths.
+- **Predictive Queue Congestion (`Now`, `+15 min`, `+30 min`):** Live `GET /forecast` projections combining recent arrival/cancellation rates and the RF model, clearly distinguishing live data from estimated forecasts, with vendor counter recommendations.
+- **Personalized Festival Recommendations:** Dynamic `GET /recommendations` ranking stalls by visitor **interests**, **budget (`₹`)**, **available time**, **max walk**, and **indoor preference** with match scores and explanations.
 - **Unified Counter Workload Simulation:** Replaces the inconsistent idle formula with one counter-workload simulator (`5 ahead / 2 counters = 5 min`, `6 ahead / 1 counter = 15 min`, `6 ahead / 2 counters = 8 min`).
 - **Explicit Stall Metadata & Walking Matrix:** Configured in [backend/src/stalls.json](backend/src/stalls.json) (`indoor`, `category`, `activityDuration`, `initialServiceMean`, `maxCounters`, asymmetric walking times).
 - **Queue Return Experience:** 90-second call window, 120-second grace period with FIFO reclaim, abandoned-ticket recovery for vendors, and optional foreground sound/vibration/screen-reader alerts.
@@ -76,6 +80,14 @@ Get-Content .\backend\.demo-password
 - [AI Assistance Disclosure](docs/AI-DISCLOSURE.md)
 - [Demo Script (< 3 min)](docs/DEMO-SCRIPT.md)
 - [Submission Notes](docs/SUBMISSION.md)
+
+## Retrain the Optional Random Forest Model
+
+Lambda uses the exported pure-Python JSON artifact ([backend/src/rf_model.json](backend/src/rf_model.json)), so `scikit-learn` is only needed locally to retrain:
+
+```powershell
+python backend/ml/train_rf.py
+```
 
 ## Tests
 

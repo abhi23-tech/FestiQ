@@ -64,12 +64,15 @@ import {
   staleThresholdMs,
   withJitter,
 } from "./rules";
+import FestivalMap from "./FestivalMap";
+import { RiskCard, CongestionPanel, PersonalizedPanel } from "./panels";
 import "./style.css";
 
 const tabs = [
   ["/explore", "Explore", Compass],
   ["/queue", "My queue", Users],
   ["/planner", "Planner", CalendarDays],
+  ["/map", "Map", MapPin],
 ];
 const activityLabels = {
   cocoa: "Collect cocoa",
@@ -375,7 +378,10 @@ function Card({ s, t, act, saved, toggle, detail, lockActions }) {
         </div>
         {detail && (
           <p className="warmNote">
-            {s.category} · ETA source: {s.etaSource || "Seeded"}
+            {s.category} · {s.avgPriceInr === 0 ? "Free" : `₹${s.avgPriceInr} avg`} · ETA source: {s.etaSource || "Seeded"}
+            {s.aiPrediction && !s.paused && (
+              <> · RF est.: ~{s.aiPrediction.eta} min ({s.aiPrediction.source === "rf-simulated" ? "simulated training" : "WMA fallback"})</>
+            )}
           </p>
         )}
         {mine ? (
@@ -562,6 +568,7 @@ function Explore({ data, act, path, fresh, busy }) {
             </button>
           </section>
         )}
+        <CongestionPanel refreshKey={data.now} />
       </main>
     </>
   );
@@ -718,8 +725,13 @@ function WarmWindowCard({ t, s, warm, fresh, planner, dismiss, setDismiss }) {
                 <strong>Potential indoor time: {plan.potentialIndoorTime} min.</strong>{" "}
                 Suggestions only — destination waits can change. No second spot reserved.
               </p>
+              <RiskCard risk={warm?.risk} />
               <ImpactPanel impact={warm.impact} primaryEta={t.eta} />
-              <div className="between">
+              <div className="between flex-wrap gap-2">
+                <Link className="btn" to="/map">
+                  <MapPin />
+                  View route on map
+                </Link>
                 <small>Spare margin: {plan.spare} min</small>
                 <button
                   className="textBtn"
@@ -740,14 +752,21 @@ function WarmWindowCard({ t, s, warm, fresh, planner, dismiss, setDismiss }) {
                   </div>
                 </div>
               </div>
+              <RiskCard risk={warm?.risk} />
               <p className="warmNote">
                 Potential indoor time: <strong>{plan.potentialIndoorTime} min</strong> · Safety buffer: {plan.buffer} min · Spare: {plan.spare} min.
                 No second spot reserved.
               </p>
-              <Link className="btn primary" to="/planner">
-                View break plan
-                <ArrowRight />
-              </Link>
+              <div className="flex gap-2 flex-wrap">
+                <Link className="btn primary" to="/planner">
+                  View break plan
+                  <ArrowRight />
+                </Link>
+                <Link className="btn" to="/map">
+                  <MapPin />
+                  Map route
+                </Link>
+              </div>
             </>
           ) : state === "INDOOR_BREAK" && dismissed ? (
             <div className="between">
@@ -767,6 +786,7 @@ function WarmWindowCard({ t, s, warm, fresh, planner, dismiss, setDismiss }) {
                 <Hourglass />
                 <span>Stay nearby</span>
               </div>
+              {warm?.risk && <RiskCard risk={warm.risk} />}
               {!warm?.changed && warm?.reason && (
                 <p className="warmNote">{warm.reason}</p>
               )}
@@ -955,6 +975,11 @@ function Visitor({ data, act, path, fresh }) {
           </div>
         </main>
       )}
+      {planner && (
+        <div className="wrap extraPlanner">
+          <PersonalizedPanel currentStallId={t?.stall} refreshKey={now} />
+        </div>
+      )}
     </>
   );
 }
@@ -1074,6 +1099,17 @@ function Vendor({ data: s, act }) {
                   <b>{s.suggestion.withExtraCounterEta} min</b> · Potential reduction:{" "}
                   <b>{s.suggestion.reduction} min</b>.
                 </p>
+              </div>
+            )}
+            {s.forecasts?.length > 0 && (
+              <div className="vendorForecasts">
+                {s.forecasts.map((f) => (
+                  <div key={f.horizonMin} className="vfChip">
+                    <small>{f.horizonMin === 0 ? "Now (live)" : `+${f.horizonMin} min (est.)`}</small>
+                    <b>{f.paused ? "Paused" : `~${f.eta ?? 0} min · ${f.level}`}</b>
+                    {f.counterAdvice && <small className="forecastAdvice">{f.counterAdvice}</small>}
+                  </div>
+                ))}
               </div>
             )}
             <div className="controls">
@@ -1400,7 +1436,9 @@ function Page({ path, onEnv }) {
         </div>
       )}
       {data ? (
-        exploreRoute ? (
+        path === "/map" ? (
+          <FestivalMap {...props} />
+        ) : exploreRoute ? (
           <Explore {...props} />
         ) : (
           <fieldset disabled={busy || !fresh}>
