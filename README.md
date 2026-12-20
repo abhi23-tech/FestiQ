@@ -1,104 +1,118 @@
-# FestiQ · Leave the line. Keep your place.
+# FestiQ
 
-An AWS-powered winter carnival queue platform with **WarmWindow** — an adaptive indoor break planner that tells visitors whether they can step somewhere warm, should stay nearby, or need to return now. Sample setting: Winter Carnival, Pune.
+**Leave the line. Keep your place.**
 
-![Winter Carnival on desktop](docs/screenshots/desktop.png)
+FestiQ is a serverless winter carnival queue app built on AWS for a Winter Carnival in Pune. Instead of waiting outdoors guessing how long a line will take, visitors join a virtual queue and use **WarmWindow** to see whether they have time to visit an indoor stall, should stay nearby, or need to head back.
 
-## The Problem & Solution
+- **Live app:** https://festiq-xaxc75.amplify.app
+- **API:** `https://737lnua8zh.execute-api.ap-south-1.amazonaws.com`
 
-At a winter festival, standing outside guessing how long a line will take wastes time in the cold. A queue number alone doesn't tell visitors whether they have time to grab hot chocolate indoors.
+![FestiQ festival map and live routes](docs/screenshots/map-desktop.png)
 
-**FestiQ** keeps your place in line and uses **WarmWindow** to compare your estimated wait (using a unified multi-counter workload simulation) against the full round trip to an indoor stall plus a conservative safety buffer (`max(3, ceil(primary_eta × 0.20))`). When a counter opens or a destination fills up, WarmWindow recalculates, withdraws unsafe breaks, and explains why.
+## Features
 
-## Key Features
+- **Virtual queues without sign-up:** Scan a stall QR or pick a stall from Explore to join a FIFO queue (`Pizza Palace`, `Hot Chocolate`, `Photo Booth`, `Waffle House`, `Bonfire Lounge`, `Craft Corner`). Guest sessions use opaque tokens stored locally.
+- **WarmWindow indoor break planner:** Checks explicit indoor stalls and walking times from `backend/src/stalls.json` against a conservative safety buffer (`max(3, ceil(primary_eta * 0.20))`). Supports four states (`INDOOR_BREAK`, `STAY_NEARBY`, `RETURN_NOW`, `CONNECTION_STALE`) and explains why a plan changed (for example, when Pizza Palace opens a second counter and the wait drops from `15 min` to `8 min`). Never silently reserves a second queue spot.
+- **Unified counter workload ETA & missed-turn risk:** Simulates idle and busy counters in FIFO order instead of a flat division formula. Pairs each WarmWindow suggestion with a 400-trial Monte Carlo missed-turn risk estimate (`Low` / `Medium` / `High`).
+- **Interactive carnival map (`/map`):** React Leaflet (`CRS.Simple`) over a custom illustrated 2.5D winter carnival map (`frontend/public/festival-map.jpg`) with live wait badges, pulsing location marker, and shortest-path walking routes (`frontend/routing.js`) along actual pathways.
+- **Queue forecasts & recommendations:** `GET /forecast` (`Now`, `+15 min`, `+30 min`) uses an exported `scikit-learn` Random Forest (`backend/src/rf_model.json`, trained on 2,400 **simulated** rows via `backend/ml/train_rf.py`) running pure-Python inference inside Lambda with an automatic weighted-moving-average fallback. `GET /recommendations` ranks stalls by interests, budget (`₹`), available time, max walk, and indoor preference.
+- **Vendor & admin dashboards:** Cognito-authenticated vendor controls (open/close counters, call next, start, complete, skip, pause/resume, abandoned-ticket recovery) with counter optimization suggestions. Admin analytics keep `simulatedServed` and `observedServed` separate.
+- **Return reminders & adaptive polling:** 90-second call window, 120-second grace period with FIFO reclaim, optional foreground sound/vibration alerts, and polling intervals that adjust by ticket state (`16s` explore, `12s` waiting, `4s` approaching, `2.5s` called) and pause when the tab is hidden.
 
-- **WarmWindow Decision Engine + Missed-Turn Risk:** Explicit states (`INDOOR_BREAK`, `STAY_NEARBY`, `RETURN_NOW`, `CONNECTION_STALE`) with explainable change reasons (e.g., `"15 min → 8 min · Pizza Palace opened another counter"`) and a **400-trial Monte Carlo missed-turn risk simulation** (`Low` / `Medium` / `High`, exact `%`, return buffer, variability source, and drivers). Never reserves a second queue spot silently.
-- **AI Waiting-Time Prediction (Simulated Training + Fallback):** Trained with **`scikit-learn` `RandomForestRegressor`** ([backend/ml/train_rf.py](backend/ml/train_rf.py)) on 2,400 clearly labeled **simulated** winter-carnival snapshots (held-out simulated split: `MAE = 2.188 min`, `RMSE = 3.012 min`, `R² = 0.9784`). Exported to [backend/src/rf_model.json](backend/src/rf_model.json) (`97.1 KB`) so AWS Lambda runs pure-Python tree inference with zero `numpy`/`scipy` bloat and falls back cleanly to the weighted moving average / workload simulator.
-- **Interactive Smart Festival Map (`/map`):** Built with **React Leaflet (`CRS.Simple`)**, a custom illustrated Indian winter carnival SVG map ([frontend/public/festival-map.svg](frontend/public/festival-map.svg)), live stall markers, **Dijkstra shortest-path walking routes** ([frontend/routing.js](frontend/routing.js)), and highlighted outbound/return WarmWindow paths.
-- **Predictive Queue Congestion (`Now`, `+15 min`, `+30 min`):** Live `GET /forecast` projections combining recent arrival/cancellation rates and the RF model, clearly distinguishing live data from estimated forecasts, with vendor counter recommendations.
-- **Personalized Festival Recommendations:** Dynamic `GET /recommendations` ranking stalls by visitor **interests**, **budget (`₹`)**, **available time**, **max walk**, and **indoor preference** with match scores and explanations.
-- **Unified Counter Workload Simulation:** Replaces the inconsistent idle formula with one counter-workload simulator (`5 ahead / 2 counters = 5 min`, `6 ahead / 1 counter = 15 min`, `6 ahead / 2 counters = 8 min`).
-- **Explicit Stall Metadata & Walking Matrix:** Configured in [backend/src/stalls.json](backend/src/stalls.json) (`indoor`, `category`, `activityDuration`, `initialServiceMean`, `maxCounters`, asymmetric walking times).
-- **Queue Return Experience:** 90-second call window, 120-second grace period with FIFO reclaim, abandoned-ticket recovery for vendors, and optional foreground sound/vibration/screen-reader alerts.
-- **Adaptive Polling & Stale Safety:** `16s` explore / `12s` long wait / `4s` approaching / `2.5s` called with ±10% jitter, tab-hidden pause, focus refresh, exponential backoff, HTTP 429 handling, and automatic recommendation withdrawal when stale.
-- **Winter Impact Panel (Scenario Estimate):** Displays estimated outdoor wait, potential indoor time (`6 min` for the Hot Chocolate demo), round-trip walk, and return buffer — clearly labeled as heuristic estimates, never measured exposure.
-- **Vendor & Admin Accuracy:** Counter optimization suggestions (`Current ETA` vs. `With an additional counter`), live `Seeded` / `Simulated` / `Observed` ETA source badges, and separate `simulatedServed` vs. `observedServed` analytics.
-- **Backend-Driven Environment Indicator:** Displays `SQLite Development`, `AWS Local — SAM + DynamoDB Local`, or `AWS Cloud` directly from backend `/health` and queue responses.
+## Screenshots
+
+| Explore & Forecasts | WarmWindow Planner | Plan Changed (15 → 8 min) | Vendor Dashboard |
+| --- | --- | --- | --- |
+| ![Explore](docs/screenshots/desktop.png) | ![Planner](docs/screenshots/planner.png) | ![Stay nearby](docs/screenshots/nearby.png) | ![Vendor](docs/screenshots/vendor.png) |
+
+## Architecture
+
+```text
+React + Vite (AWS Amplify Gen 3, HTTPS)
+  -> API Gateway HTTP API (ap-south-1)
+  -> Python 3.12 Lambda (backend/src/handler.py)
+  -> DynamoDB (single-item state, ConsistentRead + conditional write v = :old)
+  -> Amazon Cognito (staff authentication for /vendor and /admin)
+```
+
+No Amazon Bedrock, paid AI APIs, EC2, NAT Gateways, load balancers, or SMS services are used. The environment badge in the header (`SQLite Development`, `AWS Local — SAM + DynamoDB Local`, or `AWS Cloud`) comes directly from the backend `/health` response.
 
 ## Run Locally (Windows PowerShell)
 
-Requires Python 3.12+ and Node.js 22.12+ (tested on Python 3.14.6 and Node 24.16.0).
+Requires Python 3.12+ and Node.js 22.12+.
 
 ```powershell
-# Terminal 1 — Backend API (http://127.0.0.1:8787)
+# Terminal 1 - Backend API (http://127.0.0.1:8787)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\backend\start.ps1
 
-# Terminal 2 — Frontend (http://127.0.0.1:5173)
+# Terminal 2 - Frontend (http://127.0.0.1:5173)
 Set-Location frontend
 npm.cmd ci
 npm.cmd run dev
 ```
 
-Read the generated local staff password privately:
+Read the generated local staff password:
 
 ```powershell
 Get-Content .\backend\.demo-password
 ```
 
-| Username | Role / Destination |
-| --- | --- |
-| `vendor` | [Pizza Palace](http://127.0.0.1:5173/vendor) |
-| `barista` | Hot Chocolate |
-| `camera` | Photo Booth |
-| `admin` | [Event overview](http://127.0.0.1:5173/admin) |
+Local accounts: `vendor` (`pizza`), `barista` (`cocoa`), `camera` (`photo`), `admin`.
 
-> Always open `http://127.0.0.1:5173` (exact CORS origin allowed in local mode). Keep FestiQ open in the foreground for live reminders.
+### Demo walkthrough
 
-## Updated Demo Flow
+1. Join **Pizza Palace** (`6 ahead`, `~15 min`).
+2. Open **Planner** — WarmWindow recommends **Hot Chocolate** (`2 walk + 5 queue + 1 collect + 2 walk + 3 buffer = 13 min <= 15 min`, **6 min potential indoor time**).
+3. Open **Map** to inspect the walking route between Pizza Palace and Hot Chocolate.
+4. Sign in as `vendor` in a second tab and click **Open second counter**.
+5. Back in **Planner**, the ETA drops from **15 min to 8 min** and WarmWindow withdraws Hot Chocolate to **Stay nearby** with the reason explained.
 
-1. Join **Pizza Palace** → ticket **P027** (`6 ahead`, `~15 min wait`).
-2. **WarmWindow** recommends **Hot Chocolate** (`2 walk out + 5 queue + 1 collect + 2 walk back + 3 buffer = 13 min ≤ 15 min`, **Potential indoor time: 6 min**).
-3. Sign in as `vendor` in a second tab → note the **counter optimization suggestion** (`17 min → 8 min`, `9 min` reduction for new arrivals) → click **Open second counter**.
-4. Return to **Planner** → ETA drops **`15 min → 8 min`**, cocoa is withdrawn, WarmWindow displays **Stay nearby** and explains that Pizza Palace opened another counter.
-5. Close counter 2 to restore cocoa, process `P021–P027`, show **Return now** on `P027`, and check **Admin** (`7 total served`, `Sim: 6`, `Guest: 1`).
+## AWS Local (SAM + DynamoDB Local)
 
-## AWS Local & Cloud
-
-- **Local AWS (SAM Local + DynamoDB Local):** **Verified (2026-12-19)** — `sam validate --lint`, `sam build --use-container`, `amazon/dynamodb-local`, persistence across restart, and full two-tab Chrome E2E (`AWS Local — SAM + DynamoDB Local`, `v: 31 → 64`). See [docs/AWS-LOCAL.md](docs/AWS-LOCAL.md) and `backend/start-aws-local.ps1` / `backend/stop-aws-local.ps1`.
-- **Live AWS Cloud (`ap-south-1`, deployed 2026-12-19):**
-  - **Hosted app:** [https://festiq-xaxc75.amplify.app](https://festiq-xaxc75.amplify.app) (AWS Amplify Gen 3, HTTPS)
-  - **Backend API:** `https://737lnua8zh.execute-api.ap-south-1.amazonaws.com` (API Gateway HTTP API + Python 3.12 Lambda + DynamoDB + Cognito)
-  - **Deployment guide & recorded commands:** [docs/AWS-DEPLOY.md](docs/AWS-DEPLOY.md)
-
-## Architecture & Docs
-
-- [Architecture & Future Scaling](docs/ARCHITECTURE.md)
-- [Implementation Status](docs/IMPLEMENTATION_STATUS.md)
-- [Testing & Verification](docs/TESTING.md)
-- [Limitations & Trade-Offs](docs/LIMITATIONS.md)
-- [Technical Explanation & Judge Q&A](docs/TECHNICAL-EXPLANATION.md)
-- [AI Assistance Disclosure](docs/AI-DISCLOSURE.md)
-- [Demo Script (< 3 min)](docs/DEMO-SCRIPT.md)
-- [Submission Notes](docs/SUBMISSION.md)
-
-## Retrain the Optional Random Forest Model
-
-Lambda uses the exported pure-Python JSON artifact ([backend/src/rf_model.json](backend/src/rf_model.json)), so `scikit-learn` is only needed locally to retrain:
+With Docker Desktop and AWS SAM CLI installed:
 
 ```powershell
-python backend/ml/train_rf.py
+# Start DynamoDB Local + create/seed table + start SAM Local API
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\backend\start-aws-local.ps1
+
+# Stop local containers when done
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\backend\stop-aws-local.ps1
 ```
+
+## Deploy to AWS Cloud
+
+```powershell
+Set-Location backend
+sam validate --lint
+sam build --use-container
+sam deploy --stack-name festiq --region ap-south-1 --resolve-s3 --capabilities CAPABILITY_IAM
+```
+
+Create Cognito staff accounts (`vendor`, `barista`, `camera`, `admin`), pass their `sub` mapping in `Assignments`, and set `Origin` to your Amplify HTTPS URL. On the frontend, configure `VITE_MODE=aws`, `VITE_API_URL`, `VITE_REGION`, and `VITE_CLIENT` in Amplify (`amplify.yml` builds `frontend/dist` and `spa-routes.mjs` handles direct route refreshes).
 
 ## Tests
 
 ```powershell
+# Backend unit & Lambda tests (26 tests)
 Set-Location backend
 python -m unittest -v
 
+# Frontend lint, unit tests, and production build
 Set-Location ..\frontend
 npm.cmd run lint
 npm.cmd test
 npm.cmd run build
 ```
 
-See [docs/TESTING.md](docs/TESTING.md) for the isolated `rehearsal.db` Playwright E2E commands.
+Retrain the optional Random Forest model locally (only `rf_model.json` is shipped to Lambda):
+
+```powershell
+python backend/ml/train_rf.py
+```
+
+## Known Limitations
+
+- **Simulated data:** Demo queue counts and the Random Forest training dataset are simulated, not real-world carnival telemetry. The UI labels simulated and observed metrics separately.
+- **Small-event storage model:** Uses a single DynamoDB item (`pk = "EVENT#PUNE"`) with optimistic concurrency retries (`v = :old`, up to 8 retries with jitter). A larger multi-event deployment should partition stalls and tickets across separate sort keys (`STALL#...`, `TICKET#...`) with DynamoDB transactions.
+- **Foreground reminders:** Sound and vibration alerts only work reliably while FestiQ stays open in the browser; SMS and background push are intentionally omitted to stay zero-cost.
+- **Polling:** Uses adaptive HTTP polling behind API Gateway's `10 req/s` throttle rather than WebSockets.
