@@ -35,8 +35,6 @@ React + Vite (AWS Amplify Gen 3, HTTPS)
   -> Amazon Cognito (staff authentication for /vendor and /admin)
 ```
 
-No Amazon Bedrock, paid AI APIs, EC2, NAT Gateways, load balancers, or SMS services are used. The environment badge in the header (`SQLite Development`, `AWS Local — SAM + DynamoDB Local`, or `AWS Cloud`) comes directly from the backend `/health` response.
-
 ## Run Locally (Windows PowerShell)
 
 Requires Python 3.12+ and Node.js 22.12+.
@@ -109,10 +107,3 @@ Retrain the optional Random Forest model locally (only `rf_model.json` is shippe
 ```powershell
 python backend/ml/train_rf.py
 ```
-
-## Known Limitations
-
-- **Simulated data:** Demo queue counts and the Random Forest training dataset are simulated, not real-world carnival telemetry. The UI labels simulated and observed metrics separately.
-- **Small-event storage model:** Uses a single DynamoDB item (`pk = "EVENT#PUNE"`) with optimistic concurrency retries (`v = :old`, up to 8 retries with jitter). A larger multi-event deployment should partition stalls and tickets across separate sort keys (`STALL#...`, `TICKET#...`) with DynamoDB transactions.
-- **Foreground reminders:** Sound and vibration alerts only work reliably while FestiQ stays open in the browser; SMS and background push are intentionally omitted to stay zero-cost.
-- **Polling:** Uses adaptive HTTP polling behind API Gateway's `10 req/s` throttle rather than WebSockets.
